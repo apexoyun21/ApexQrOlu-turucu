@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApeX QR Tool</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --apex-yellow: #ffff00;
+            --apex-pink: #ff00ff;
+            --apex-purple: #8a2be2;
+            --apex-blue: #0077ff; 
+            --apex-red: blue;
+            --bg-dark: white;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--apex-yellow);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 50px;
+            border: 3px solid var(--apex-red);
+            box-shadow: 0 0 20px var(--apex-red);
+            width: 90%; 
+            max-width: 320px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid var(--apex-purple);
+            border-radius: 50px;
+            color: black;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        input:focus {
+            border-color: var(--apex-pink);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+        }
+
+        .apex-brand {
+            font-size: 28px;
+            color: var(--apex-purple);
+            font-style: italic;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+        }
+        .apex-brand span {
+            color: var(--apex-pink);
+            font-weight: 900;
+        }
+
+        .qr-wrapper {
+            display: none; /* Başlangıçta gizli */
+            padding: 10px; 
+            background: #f8f9ff; 
+            border: 2px solid var(--apex-blue);
+            box-shadow: 0 0 15px var(--apex-blue);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            line-height: 0;
+        }
+
+        #qrcode {
+            background: #fff;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 50px; 
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .btn-generate {
+            background: var(--apex-yellow);
+            color: black;
+            border: 1px solid #ddd;
+        }
+
+        /* Başlangıçta gizlenecek butonlar */
+        .btn-extra {
+            display: none; 
+        }
+
+        .btn-save {
+            background: var(--apex-pink);
+            color: white;
+        }
+
+        .btn-clear {
+            background: #eee;
+            color: #666;
+            font-size: 11px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="apex-brand">ApeX QR Oluşturucu</div>
+    
+    <input type="text" id="urlInput" placeholder="LÜTFEN URL GİRİNİZ!">
+    
+    <center>
+        <div class="qr-wrapper" id="qrWrapper">
+            <div id="qrcode"></div>
+        </div>
+    </center>
+
+    <div class="btn-group">
+        <button class="btn-generate" id="genBtn" onclick="generateQR()">QR KODU OLUŞTUR</button>
+        <button class="btn-save btn-extra" id="saveBtn" onclick="saveQR()">GALERİYE KAYDET</button>
+        <button class="btn-clear btn-extra" id="clearBtn" onclick="clearAll()">TEMİZLE</button>
+    </div>
+</div>
+
+<script>
+    var qrcode = new QRCode(document.getElementById("qrcode"), {
+        width: 200,
+        height: 200,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+    });
+
+    function generateQR() {
+        var val = document.getElementById("urlInput").value;
+        if(val.trim() === "") {
+            alert("Lütfen bir metin girin!");
+            return;
+        }
+
+        qrcode.makeCode(val);
+
+        // QR ve ekstra butonları görünür yap
+        document.getElementById("qrWrapper").style.display = "inline-block";
+        document.getElementById("saveBtn").style.display = "block";
+        document.getElementById("clearBtn").style.display = "block";
+        
+        // "Kodu Oluştur" butonunu gizleyebilir veya rengini değiştirebiliriz
+        document.getElementById("genBtn").innerText = "QR KOD OLUŞTURULDU";
+    }
+
+    function saveQR() {
+        const canvas = document.querySelector("#qrcode canvas");
+        const qrImage = document.querySelector("#qrcode img");
+        let dataURL = canvas ? canvas.toDataURL("image/png") : (qrImage ? qrImage.src : null);
+
+        if (dataURL) {
+            const link = document.createElement("a");
+            link.href = dataURL;
+            link.download = "apex-qr.png";
+            link.click();
+        }
+    }
+
+    function clearAll() {
+        document.getElementById("urlInput").value = "";
+        location.reload(); // Her şeyi sıfırlamak için en temizi
+    }
+</script>
+
+</body>
+</html>
